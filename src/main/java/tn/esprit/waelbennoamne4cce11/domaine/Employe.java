@@ -1,5 +1,7 @@
+
 package tn.esprit.waelbennoamne4cce11.domaine;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,6 +24,7 @@ public class Employe {
     private RoleEmploye role;
 
     // Plusieurs employés appartiennent à une seule agence
+    @JsonBackReference("agence-employes")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_agence")
     private Agence agence;

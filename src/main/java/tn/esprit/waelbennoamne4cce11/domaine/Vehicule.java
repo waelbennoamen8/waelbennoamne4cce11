@@ -1,5 +1,8 @@
+
 package tn.esprit.waelbennoamne4cce11.domaine;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -35,11 +38,13 @@ public class Vehicule {
     private StatutVehicule statut;
 
     // Plusieurs véhicules appartiennent à une seule agence
+    @JsonBackReference("agence-vehicules")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_agence")
     private Agence agence;
 
     // Un véhicule peut avoir plusieurs maintenances
+    @JsonIgnore
     @OneToMany(
             mappedBy = "vehicule",
             fetch = FetchType.LAZY,
@@ -58,6 +63,7 @@ public class Vehicule {
     private Set<Equipement> equipements = new HashSet<>();
 
     // Un véhicule peut avoir plusieurs réservations
+    @JsonIgnore
     @OneToMany(
             mappedBy = "vehicule",
             fetch = FetchType.LAZY

@@ -1,5 +1,6 @@
 
-package tn.esprit.waelbennoamne4cce11.service;
+        package tn.esprit.waelbennoamne4cce11.service;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,8 @@ public class ContratServiceImpl implements IContratService {
     @Override
     @Transactional(readOnly = true)
     public Contrat findById(Long id) {
+        verifierId(id);
+
         return contratRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(NOM_RESSOURCE, id));
@@ -46,6 +49,7 @@ public class ContratServiceImpl implements IContratService {
 
     @Override
     public Contrat update(Long id, Contrat contrat) {
+        verifierId(id);
         verifierContrat(contrat);
 
         Contrat existant = contratRepository.findById(id)
@@ -62,6 +66,8 @@ public class ContratServiceImpl implements IContratService {
 
     @Override
     public void deleteById(Long id) {
+        verifierId(id);
+
         Contrat contrat = contratRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(NOM_RESSOURCE, id));
@@ -83,6 +89,13 @@ public class ContratServiceImpl implements IContratService {
         if (contrat.getMontantTotal().signum() < 0) {
             throw new IllegalArgumentException(
                     "Le montant total ne peut pas être négatif");
+        }
+    }
+
+    private void verifierId(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException(
+                    "L'identifiant du contrat doit être positif");
         }
     }
 }

@@ -1,5 +1,7 @@
+
 package tn.esprit.waelbennoamne4cce11.domaine;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -30,6 +32,7 @@ public class Agence {
             mappedBy = "agence",
             fetch = FetchType.LAZY
     )
+    @JsonManagedReference("agence-employes")
     private List<Employe> employes = new ArrayList<>();
 
     // Une agence possède plusieurs véhicules
@@ -37,5 +40,6 @@ public class Agence {
             mappedBy = "agence",
             fetch = FetchType.LAZY
     )
+    @JsonManagedReference("agence-vehicules")
     private List<Vehicule> vehicules = new ArrayList<>();
 }
