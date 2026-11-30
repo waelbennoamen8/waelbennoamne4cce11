@@ -1,10 +1,8 @@
-### 1. Afficher la liste des véhicules
+### 1. Lister les véhicules
 GET http://localhost:8080/api/vehicules
 Accept: application/json
 
-###
-
-### 2. Ajouter un véhicule
+### 2. Créer un véhicule
 POST http://localhost:8080/api/vehicules
 Content-Type: application/json
 Accept: application/json
@@ -18,21 +16,21 @@ Accept: application/json
   "statut": "DISPONIBLE"
 }
 
-###
-
-### 3. Vérifier la liste après l'ajout
-GET http://localhost:8080/api/vehicules
+### 3. Lister les équipements
+GET http://localhost:8080/api/equipements
 Accept: application/json
 
-###
+### 4. Affecter l'équipement 3 au véhicule 16
+# Remplacez 16 et 3 par les identifiants réellement retournés par l'API.
+POST http://localhost:8080/api/vehicules/16/equipements/3
+Accept: application/json
 
-### 4. Rechercher le véhicule par ID
+### 5. Consulter le véhicule après affectation
 GET http://localhost:8080/api/vehicules/16
 Accept: application/json
 
-###
-### 5. Modifier le véhicule
-PUT http://localhost:8080/api/vehicules/20
+### 6. Modifier le véhicule 16
+PUT http://localhost:8080/api/vehicules/16
 Content-Type: application/json
 Accept: application/json
 
@@ -44,28 +42,10 @@ Accept: application/json
   "tarifJournalier": 150.00,
   "statut": "DISPONIBLE"
 }
-###
-### Vérifier la modification
-GET http://localhost:8080/api/vehicules/16
-Accept: application/json
 
-### 6. Supprimer le véhicule
-DELETE http://localhost:8080/api/vehicules/8
-Accept: application/json
+### 7. Supprimer le véhicule 16 (optionnel — à exécuter en dernier)
+DELETE http://localhost:8080/api/vehicules/16
 
-###
-
+### 8. Vérifier la liste après suppression
 GET http://localhost:8080/api/vehicules
-Accept: application/json
-
-### 7. Vérifier la liste après la suppression
-GET http://localhost:8080/api/vehicules
-Accept: application/json
-
-### Vérifier si le véhicule 8 existe encore
-GET http://localhost:8080/api/vehicules/20
-Accept: application/json
-
-### 6. Supprimer le véhicule
-DELETE http://localhost:8080/api/vehicules/20
 Accept: application/json

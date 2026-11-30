@@ -6,10 +6,16 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-import tn.esprit.waelbennoamne4cce11.domaine.Vehicule;
+
+import tn.esprit.waelbennoamne4cce11.dto.VehiculeRequestDTO;
+import tn.esprit.waelbennoamne4cce11.dto.VehiculeResponseDTO;
+import tn.esprit.waelbennoamne4cce11.dto.VehiculeResumeDTO;
+
 import tn.esprit.waelbennoamne4cce11.service.IVehiculeService;
 
 import java.util.List;
@@ -20,91 +26,82 @@ import java.util.List;
 )
 @RestController
 @RequestMapping("/api/vehicules")
+@RequiredArgsConstructor
 public class VehiculeRestController {
 
-    private final IVehiculeService vehiculeServices;
-
-    public VehiculeRestController(IVehiculeService vehiculeServices) {
-        this.vehiculeServices = vehiculeServices;
-    }
+    private final IVehiculeService vehiculeService;
 
     // CREATE
-    @Operation(
-            summary = "Créer un véhicule",
-            description = "Ajoute un nouveau véhicule dans la base de données"
-    )
+    @Operation(summary = "Créer un véhicule")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Véhicule créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides")
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Agence introuvable")
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule createVehicule(@RequestBody Vehicule vehicule) {
-        return vehiculeServices.createVehicule(vehicule);
+    public VehiculeResponseDTO createVehicule(
+            @RequestBody VehiculeRequestDTO dto) {
+
+        return vehiculeService.createVehicule(dto);
     }
 
     // READ ALL
-    @Operation(
-            summary = "Lister tous les véhicules",
-            description = "Retourne la liste des véhicules disponibles"
-    )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Liste des véhicules récupérée"
-    )
+    @Operation(summary = "Lister tous les véhicules")
+    @ApiResponse(responseCode = "200", description = "Liste récupérée")
     @GetMapping
-    public List<Vehicule> getAllVehicules() {
-        return vehiculeServices.getAllVehicules();
+    public List<VehiculeResumeDTO> getAllVehicules() {
+
+        return vehiculeService.getAllVehicules();
+    }
+
+    // AFFECTER UN EQUIPEMENT
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Équipement affecté"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")
+    })
+    @PostMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeResponseDTO affecterEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+
+        return vehiculeService.affecterEquipement(
+                idVehicule, idEquipement);
     }
 
     // READ BY ID
-    @Operation(
-            summary = "Consulter un véhicule",
-            description = "Recherche un véhicule par son identifiant"
-    )
+    @Operation(summary = "Consulter un véhicule par son identifiant")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     })
     @GetMapping("/{id}")
-    public Vehicule getVehiculeById(
+    public VehiculeResponseDTO getVehiculeById(
             @Parameter(description = "Identifiant du véhicule")
-            @PathVariable Long id
-    ) {
-        return vehiculeServices.getVehiculeById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Véhicule introuvable"
-                        )
-                );
+            @PathVariable Long id) {
+
+        return vehiculeService.getVehiculeById(id);
     }
 
     // UPDATE
-    @Operation(
-            summary = "Modifier un véhicule",
-            description = "Met à jour les informations d'un véhicule"
-    )
+    @Operation(summary = "Modifier un véhicule")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Véhicule modifié"),
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     })
     @PutMapping("/{id}")
-    public Vehicule updateVehicule(
+    public VehiculeResponseDTO updateVehicule(
             @Parameter(description = "Identifiant du véhicule")
             @PathVariable Long id,
-            @RequestBody Vehicule vehicule
-    ) {
-        vehicule.setIdVehicule(id);
-        return vehiculeServices.updateVehicule(vehicule);
+            @RequestBody VehiculeRequestDTO dto) {
+
+        return vehiculeService.updateVehicule(id, dto);
     }
 
     // DELETE
-    @Operation(
-            summary = "Supprimer un véhicule",
-            description = "Supprime un véhicule par son identifiant"
-    )
+    @Operation(summary = "Supprimer un véhicule")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
@@ -113,8 +110,8 @@ public class VehiculeRestController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteVehicule(
             @Parameter(description = "Identifiant du véhicule")
-            @PathVariable Long id
-    ) {
-        vehiculeServices.deleteVehiculeById(id);
+            @PathVariable Long id) {
+
+        vehiculeService.deleteVehiculeById(id);
     }
 }
